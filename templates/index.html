@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafetyGuard | Helmet Detection System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-shield-alt brand-icon"></i>
+            SafetyGuard AI
+        </div>
+        <div class="nav-links">
+            <span style="color: var(--text-secondary); font-size: 0.9rem;">System Status: <span
+                    style="color: var(--success-color);">Operational</span></span>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for message in messages %}
+            <div class="alert">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="dashboard-grid">
+
+            <!-- Control Panel -->
+            <aside class="control-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Upload Feed</h3>
+                    </div>
+
+                    <form action="/" method="post" enctype="multipart/form-data" id="upload-form">
+                        <div class="upload-area" id="drop-zone">
+                            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                            <p>Drag & Drop media here</p>
+                            <span
+                                style="display: block; margin: 10px 0; color: var(--text-secondary); font-size: 0.9rem;">OR</span>
+                            <input type="file" name="file" id="file-input" hidden accept="image/*,video/*">
+                            <button type="button" class="btn-upload"
+                                onclick="document.getElementById('file-input').click()">Browse Files</button>
+                        </div>
+                        <p id="file-name"
+                            style="margin-top: 10px; color: var(--accent-color); font-size: 0.9rem; text-align: center;">
+                        </p>
+
+                        <button type="submit" class="btn-upload"
+                            style="background: var(--success-color); margin-top: 20px;">
+                            <i class="fas fa-search"></i> Run Analysis
+                        </button>
+                    </form>
+                </div>
+
+                <div class="card" style="margin-top: 2rem;">
+                    <div class="card-header">
+                        <h3 class="card-title">Detection Stats</h3>
+                    </div>
+                    {% if count is defined %}
+                    <div class="stat-card">
+                        <div class="stat-value">{{ count }}</div>
+                        <div class="stat-label">Helmets Detected</div>
+                    </div>
+                    {% else %}
+                    <p style="color: var(--text-secondary);">No active analysis.</p>
+                    {% endif %}
+                </div>
+            </aside>
+
+            <!-- Main Display -->
+            <main class="main-display">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Live Analysis Feed</h3>
+                    </div>
+
+                    <div class="results-container">
+                        <!-- Original -->
+                        <div class="image-box">
+                            <div class="image-label">Input Source</div>
+                            {% if original_image %}
+                            <img src="{{ url_for('static', filename='uploads/' + original_image) }}"
+                                alt="Original Input">
+                            {% else %}
+                            <div style="text-align: center; color: var(--text-secondary);">
+                                <i class="fas fa-image" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                                <p>Waiting for input...</p>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Result -->
+                        <div class="image-box" style="border-color: var(--accent-color);">
+                            <div class="image-label" style="background: var(--accent-color);">Processed Output</div>
+                            {% if result_image %}
+                            <img src="{{ url_for('static', filename='results/' + result_image) }}"
+                                alt="Processed Result">
+                            {% else %}
+                            <div style="text-align: center; color: var(--text-secondary);">
+                                <i class="fas fa-crosshairs"
+                                    style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                                <p>Ready to detect</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if result_image %}
+                    <div style="text-align: center; margin-top: 2rem;">
+                        <a href="/reset"
+                            style="color: var(--text-secondary); text-decoration: none; border-bottom: 1px dotted #ccc;">Clear
+                            Results</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </main>
+
+        </div>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const fileName = document.getElementById('file-name');
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = 'var(--accent-color)';
+            dropZone.style.background = 'rgba(59, 130, 246, 0.1)';
+        });
+
+        dropZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = 'var(--border-color)';
+            dropZone.style.background = 'rgba(15, 23, 42, 0.5)';
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = 'var(--border-color)';
+            dropZone.style.background = 'rgba(15, 23, 42, 0.5)';
+            fileInput.files = e.dataTransfer.files;
+            updateFileName();
+        });
+
+        fileInput.addEventListener('change', updateFileName);
+
+        function updateFileName() {
+            if (fileInput.files.length > 0) {
+                fileName.textContent = 'Selected: ' + fileInput.files[0].name;
+            }
+        }
+    </script>
+</body>
+
+</html>
